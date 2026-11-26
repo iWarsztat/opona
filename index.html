@@ -1,96 +1,187 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>my website</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Klinij tam na dole i zalacz pliki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: #000;
-    color: #fff;
-    font-family: Arial, Helvetica, sans-serif;
-    text-align: center;
-    overflow: hidden;
+  :root{
+    --bg: #0b0c10;
+    --bg-2: #121420;
+    --ink: #f3f1ec;
+    --ink-dim: rgba(243,241,236,0.58);
+    --glass: rgba(255,255,255,0.065);
+    --glass-strong: rgba(255,255,255,0.12);
+    --glass-border: rgba(255,255,255,0.16);
+    --amber: #ff8a3d;
+    --lilac: #aab2ff;
+    color-scheme: dark;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(90% 60% at 80% -10%, rgba(255,138,61,0.14) 0%, transparent 60%),
+      radial-gradient(70% 50% at 10% 110%, rgba(170,178,255,0.10) 0%, transparent 60%),
+      var(--bg);
+    min-height:100%;
+    padding: max(48px, env(safe-area-inset-top)) 24px max(48px, env(safe-area-inset-bottom));
+    display:flex;
+    align-items:center;
+    justify-content:center;
   }
 
-  /* Step 1: intro screen */
-  #intro {
-    padding-top: 20px;
-  }
-  #intro h1 { font-size: 2em; margin: 0.67em 0; }
-  #intro h2 { font-size: 1.5em; margin: 0.83em 0; }
-  #intro h3 { font-size: 1.17em; margin: 1em 0; }
-
-  #gate {
-    width: 220px;
-    max-width: 60%;
-    margin-top: 20px;
-    cursor: pointer;
-    animation: bob 1s ease-in-out infinite;
+  .stage{
+    width:100%;
+    max-width:620px;
   }
 
-  @keyframes bob {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.15); }
+  .reveal{
+    opacity:0;
+    transform: translateY(14px);
+    animation: rise 0.7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .reveal.d1{ animation-delay: 0.02s; }
+  .reveal.d2{ animation-delay: 0.16s; }
+  .reveal.d3{ animation-delay: 0.30s; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ animation: none; opacity:1; transform:none; }
   }
 
-  /* Step 2: full-screen background, hidden until revealed */
-  #bg {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: fill; /* use cover to avoid distortion */
-    transform-origin: center;
-    animation: stretch 1s ease-in-out infinite;
+  h1{
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: clamp(38px, 8vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+  }
+  h1 em{
+    font-style:normal;
+    color: var(--amber);
   }
 
-  @keyframes stretch {
-    0%, 100% { transform: scaleX(1); }
-    50%      { transform: scaleX(1.15); }
+  p.lede{
+    margin: 0 0 36px;
+    color: var(--ink-dim);
+    font-size: 16.5px;
+    line-height:1.55;
+    max-width: 46ch;
+  }
+  p.lede b{
+    color: var(--lilac);
+    font-weight:500;
+  }
+
+  .panel{
+    border-radius: 26px;
+    background: linear-gradient(175deg, var(--glass-strong), var(--glass));
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.18) inset,
+      0 24px 70px rgba(0,0,0,0.5);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    padding: 8px;
+  }
+
+  .frame-wrap{
+    position:relative;
+    border-radius: 19px;
+    overflow:hidden;
+    background: rgba(5,6,12,0.4);
+    min-height: 480px;
+  }
+  iframe{
+    width:100%;
+    height:520px;
+    border:0;
+    display:block;
+    background:transparent;
+  }
+
+  .loader{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    color: var(--ink-dim); font-size:14px;
+    transition: opacity 0.4s ease;
+  }
+  .spin{
+    width:28px; height:28px; border-radius:50%;
+    border: 2.5px solid rgba(255,255,255,0.14);
+    border-top-color: var(--amber);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .loader.hidden{ opacity:0; pointer-events:none; }
+
+  .fine{
+    margin-top: 18px;
+    color: var(--ink-dim);
+    font-size: 13px;
+    line-height:1.5;
+  }
+
+  .setup-flag{
+    margin-top: 18px;
+    border-radius: 16px;
+    border: 1px dashed rgba(255,138,61,0.45);
+    background: rgba(255,138,61,0.08);
+    color: #ffcda3;
+    font-size: 13.5px;
+    line-height:1.5;
+    padding: 14px 16px;
+    display:none;
+  }
+  .setup-flag.show{ display:block; }
+  .setup-flag code{
+    background: rgba(0,0,0,0.3);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 12.5px;
   }
 </style>
 </head>
 <body>
 
-<div id="intro">
-  <h1>Siemano kolano!</h1>
-  <h2>We no walnij 3 razy w spacje.</h2>
-  <h3>(albo kliknij w kukirina)</h3>
-  <img id="gate" src="image2.png" alt="">
-</div>
+  <div class="stage">
+    <h1 class="reveal d1">Kliknij tam na dole by wyslac <em>zdjecia.</em></h1>
+    <p class="lede reveal d2">sraken pierdaken <b></b></p>
 
-<img id="bg" src="image.jpg" alt="">
-<audio id="song" src="song.mp3" loop></audio>
+    <div class="panel reveal d3">
+      <div class="frame-wrap">
+        <div class="loader" id="loader">
+          <div class="spin"></div>
+          <span>Wczytywanie formularza…</span>
+        </div>
+        <!--
+          Replace FORM_EMBED_URL below with your own Google Form's embed link.
+          Forms → Send → embed icon (<>) → copy the src URL.
+          It looks like: https://docs.google.com/forms/d/e/1FAIpQ.../viewform?embedded=true
+        -->
+        <iframe
+          id="formFrame"
+          src="https://docs.google.com/forms/d/e/1FAIpQLSdJHjBMc7zjtCb8s1gCytrp5EDq5NPS7JwlWOrDQ73vaRp0Hw/viewform?usp=publish-editor"
+          title="Formularz przesyłania zdjęć"
+        ></iframe>
+      </div>
+    </div>
 
-<script>
-  var intro = document.getElementById("intro");
-  var bg = document.getElementById("bg");
-  var song = document.getElementById("song");
-  var revealed = false;
-  var spaceCount = 0;
+    <p class="fine reveal d3">Google może poprosić o potwierdzenie konta, zanim plik zostanie przesłany — to ich zabezpieczenie, nie nasze.</p>
 
-  function reveal() {
-    if (revealed) return;
-    revealed = true;
-    song.play(); // allowed, because it's triggered by a click / key press
-    intro.style.display = "none";
-    bg.style.display = "block";
-  }
+    <div class="setup-flag" id="setupFlag">
+      ⚠️ Wciąż jest tu link zastępczy. Otwórz <code>index.html</code>, znajdź <code>FORM_EMBED_URL</code> i wstaw adres osadzania swojego Formularza Google (Formularze → Wyślij → &lt;&gt; → skopiuj src).
+    </div>
+  </div>
 
-  document.getElementById("gate").addEventListener("click", reveal);
+<script src="style.js"></script>
 
-  document.addEventListener("keydown", function (e) {
-    if (e.code === "Space" || e.key === " ") {
-      e.preventDefault();
-      spaceCount++;
-      if (spaceCount >= 3) reveal();
-    }
-  });
-</script>
 </body>
 </html>
